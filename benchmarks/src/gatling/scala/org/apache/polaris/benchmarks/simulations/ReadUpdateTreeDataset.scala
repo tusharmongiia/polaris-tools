@@ -125,7 +125,10 @@ class ReadUpdateTreeDataset extends Simulation {
       .andThen(
         readWriteScenario
           .inject(
-            constantUsersPerSec(throughput).during(durationInMinutes.minutes).randomized
+            // burst profile (Glue comparison: 600 sustained / 900 burst)
+            constantUsersPerSec(600).during(2.minutes).randomized, // steady base
+            constantUsersPerSec(900).during(30.seconds).randomized, // burst
+            constantUsersPerSec(600).during(2.minutes).randomized // recovery — p99 must return to base
           )
           .protocols(httpProtocol)
       )
